@@ -1,0 +1,35 @@
+# Core dependencies from original implementation
+torch>=2.0.0
+torchvision>=0.15.0
+transformers>=4.30.0
+numpy
+opencv-python
+Pillow
+gradio
+python-dotenv
+openai
+scipy
+scikit-learn
+
+# gRPC and protobuf
+grpcio>=1.59.0
+grpcio-tools>=1.59.0
+protobuf>=4.24.0
+
+
+# Observability
+opentelemetry-api>=1.20.0
+opentelemetry-sdk>=1.20.0
+opentelemetry-instrumentation-grpc>=0.41b0
+opentelemetry-exporter-otlp>=1.20.0
+prometheus-client>=0.18.0
+
+# Performance
+uvloop>=0.19.0  # For async performance
+orjson>=3.9.0   # Fast JSON
+
+# Queue and caching
+redis>=5.0.0
+rq>=1.15.0
+aioredis>=2.0.0
+asyncio>=3.4.3

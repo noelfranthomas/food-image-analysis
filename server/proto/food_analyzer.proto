@@ -1,0 +1,140 @@
+syntax = "proto3";
+
+package foodanalyzer;
+
+option go_package = "github.com/grouplabs/ortho-foodie/proto/foodanalyzer";
+
+// Main service definition
+service FoodAnalyzer {
+  // Analyze food image and return nutrition information
+  rpc AnalyzeImage(AnalyzeImageRequest) returns (AnalyzeImageResponse);
+  
+  // Stream analysis progress for real-time updates
+  rpc AnalyzeImageStream(AnalyzeImageRequest) returns (stream AnalysisProgress);
+  
+  // Health check
+  rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse);
+}
+
+// Request messages
+message AnalyzeImageRequest {
+  bytes image_data = 1;
+  string image_format = 2; // "jpeg", "png", etc.
+  string request_id = 3;   // For tracing
+  AnalysisOptions options = 4;
+}
+
+message AnalysisOptions {
+  bool detailed_breakdown = 1;
+  repeated string custom_foods = 2;
+  float confidence_threshold = 3;
+}
+
+message HealthCheckRequest {}
+
+// Response messages
+message AnalyzeImageResponse {
+  string request_id = 1;
+  AnalysisResult result = 2;
+  AnalysisMetrics metrics = 3;
+  string error = 4;
+}
+
+message AnalysisResult {
+  repeated FoodItem foods = 1;
+  NutritionSummary total_nutrition = 2;
+  repeated ReferenceObject reference_objects = 3;
+  PortionContext portion_context = 4;
+  bytes annotated_image = 5;
+}
+
+message FoodItem {
+  string name = 1;
+  float confidence = 2;
+  string description = 3;
+  repeated Ingredient ingredients = 4;
+  BoundingBox bbox = 5;
+}
+
+message Ingredient {
+  string name = 1;
+  string type = 2;
+  float weight_g = 3;
+  float expected_weight_g = 4;
+  NutritionInfo nutrition = 5;
+  float confidence = 6;
+  string estimation_method = 7;
+  SegmentationInfo segmentation = 8;
+}
+
+message NutritionInfo {
+  float calories = 1;
+  float carbs_g = 2;
+  float protein_g = 3;
+  float fat_g = 4;
+  float weight_g = 5;
+}
+
+message NutritionSummary {
+  float total_calories = 1;
+  float total_carbs_g = 2;
+  float total_protein_g = 3;
+  float total_fat_g = 4;
+  float total_weight_g = 5;
+}
+
+message BoundingBox {
+  float x1 = 1;
+  float y1 = 2;
+  float x2 = 3;
+  float y2 = 4;
+}
+
+message SegmentationInfo {
+  bytes mask = 1;  // Compressed binary mask
+  string method = 2; // "sam2", "bbox", etc.
+  float area_cm2 = 3;
+  float volume_cm3 = 4;
+}
+
+message ReferenceObject {
+  string name = 1;
+  float confidence = 2;
+  string estimated_size = 3;
+  BoundingBox bbox = 4;
+}
+
+message PortionContext {
+  string setting = 1;
+  string quality = 2;
+  string size_category = 3;
+  string plate_type = 4;
+}
+
+// Metrics for observability
+message AnalysisMetrics {
+  map<string, float> step_times_ms = 1;  // Time for each pipeline step
+  float total_time_ms = 2;
+  int32 objects_detected = 3;
+  string timestamp = 4;
+}
+
+// Streaming progress updates
+message AnalysisProgress {
+  string request_id = 1;
+  string step = 2;
+  float progress = 3;  // 0.0 to 1.0
+  string message = 4;
+  float elapsed_ms = 5;
+}
+
+message HealthCheckResponse {
+  bool healthy = 1;
+  map<string, ComponentHealth> components = 2;
+}
+
+message ComponentHealth {
+  bool healthy = 1;
+  string status = 2;
+  float latency_ms = 3;
+}
